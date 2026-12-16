@@ -1,0 +1,15 @@
+import { NextResponse } from 'next/server';
+import { clearSessionCookie } from '@/lib/session';
+
+export async function POST() {
+  await clearSessionCookie();
+  return NextResponse.json(
+    {
+      success: true,
+      data: null,
+      message: 'Signed out',
+      requestId: crypto.randomUUID(),
+    },
+    { status: 200 }
+  );
+}
