@@ -4,6 +4,18 @@ All notable changes to **BRIMPACS Project Manager & Budget Tracker** are recorde
 
 ---
 
+## [0.9.1-alpha] — 2026-12-16 (`IMPLEMENTED` UI-UPGRADE-01 TailAdmin / shadcn/ui Polish)
+
+### Changed
+- Added reusable `shadcn/ui` primitives (`button.tsx`, `card.tsx`, `badge.tsx`, `input.tsx`, `table.tsx`) under `frontend/src/components/ui/`.
+- Upgraded `AppShell` to a TailAdmin/CoreUI-inspired grouped sidebar (`Overview`, `Operations`, `Finance`, `Administration`) and sticky topbar with user avatar & role badge.
+- Upgraded `/login` (split-screen enterprise auth), `/dashboard` (TailAdmin KPI cards + progress bar + Recharts + Tables), `/projects`, `/vendors`, and `/settings/users`.
+
+### Database Impact
+- **None.**
+
+---
+
 ## [0.9.0-alpha] — 2026-12-16 (`IMPLEMENTED` Phase 8 Executive Dashboard & Reporting)
 
 ### Added

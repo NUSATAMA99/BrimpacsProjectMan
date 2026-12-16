@@ -4,6 +4,11 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, Plus } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { ApiResponse } from '@/types/api';
 import type { VendorRecord } from '@/types/budget';
 
@@ -50,20 +55,17 @@ export default function VendorsPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-5xl space-y-6">
-        <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--brand-primary)]">
-            <Building2 className="h-4 w-4" /> MODULE 06 — VENDOR MANAGEMENT
-          </div>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">Vendors</h1>
-          <p className="mt-1 text-sm text-slate-600">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Vendor Management</h1>
+          <p className="text-sm text-slate-500">
             Centralized vendor master linked by <code className="font-mono text-xs">VENDOR_ID</code>.
           </p>
-        </header>
+        </div>
 
         {feedback && (
           <div
-            className={`rounded-xl border p-3 text-xs ${
+            className={`rounded-xl border p-3.5 text-xs ${
               feedback.type === 'success'
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                 : 'border-rose-200 bg-rose-50 text-rose-800'
@@ -73,88 +75,99 @@ export default function VendorsPage() {
           </div>
         )}
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-          <h2 className="text-sm font-bold text-slate-900">Add Vendor</h2>
-          <div className="grid gap-3 sm:grid-cols-4">
-            <input
-              type="text"
-              placeholder="Vendor name"
-              value={vendorName}
-              onChange={(e) => setVendorName(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Category"
-              value={vendorCategory}
-              onChange={(e) => setVendorCategory(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Contact person"
-              value={contactName}
-              onChange={(e) => setContactName(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-            <div className="flex gap-2">
-              <input
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Register New Vendor</CardTitle>
+              <CardDescription>Add suppliers, printing partners, or finishing vendors</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-3 sm:grid-cols-4">
+              <Input
                 type="text"
-                placeholder="Phone"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                placeholder="Vendor name"
+                value={vendorName}
+                onChange={(e) => setVendorName(e.target.value)}
               />
-              <button
-                type="button"
-                disabled={!vendorName.trim() || createMutation.isPending}
-                onClick={() => createMutation.mutate()}
-                className="inline-flex items-center gap-1 rounded-lg bg-[var(--brand-primary)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
-              >
-                <Plus className="h-4 w-4" /> Add
-              </button>
+              <Input
+                type="text"
+                placeholder="Category"
+                value={vendorCategory}
+                onChange={(e) => setVendorCategory(e.target.value)}
+              />
+              <Input
+                type="text"
+                placeholder="Contact person"
+                value={contactName}
+                onChange={(e) => setContactName(e.target.value)}
+              />
+              <div className="flex gap-2">
+                <Input
+                  type="text"
+                  placeholder="Phone"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+                <Button
+                  disabled={!vendorName.trim() || createMutation.isPending}
+                  onClick={() => createMutation.mutate()}
+                >
+                  <Plus className="h-4 w-4" /> Add
+                </Button>
+              </div>
             </div>
-          </div>
-        </section>
+          </CardContent>
+        </Card>
 
-        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          {vendorsQuery.isLoading ? (
-            <div className="p-8 text-center text-sm text-slate-500">Loading vendors...</div>
-          ) : !vendorsQuery.data || vendorsQuery.data.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">No vendors registered yet.</div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-                  <tr>
-                    <th className="px-4 py-3">Vendor ID</th>
-                    <th className="px-4 py-3">Name</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Contact</th>
-                    <th className="px-4 py-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Building2 className="h-4 w-4 text-[var(--brand-primary)]" />
+              Vendor Directory
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            {vendorsQuery.isLoading ? (
+              <div className="p-10 text-center text-sm text-slate-500">Loading vendors...</div>
+            ) : !vendorsQuery.data || vendorsQuery.data.length === 0 ? (
+              <div className="p-10 text-center text-sm text-slate-500">
+                No vendors registered yet.
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Vendor ID</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Contact</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {vendorsQuery.data.map((v) => (
-                    <tr key={v.VENDOR_ID}>
-                      <td className="px-4 py-3 font-mono text-xs text-slate-500">{v.VENDOR_ID}</td>
-                      <td className="px-4 py-3 font-medium text-slate-900">{v.VENDOR_NAME}</td>
-                      <td className="px-4 py-3 text-slate-600">{v.VENDOR_CATEGORY}</td>
-                      <td className="px-4 py-3 text-slate-600">
+                    <TableRow key={v.VENDOR_ID}>
+                      <TableCell className="font-mono text-xs text-slate-500">
+                        {v.VENDOR_ID}
+                      </TableCell>
+                      <TableCell className="font-semibold text-slate-900">
+                        {v.VENDOR_NAME}
+                      </TableCell>
+                      <TableCell className="text-slate-600 text-xs">{v.VENDOR_CATEGORY}</TableCell>
+                      <TableCell className="text-slate-600 text-xs">
                         {v.CONTACT_NAME || '—'} {v.PHONE ? `(${v.PHONE})` : ''}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
-                          {v.STATUS}
-                        </span>
-                      </td>
-                    </tr>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="success">{v.STATUS}</Badge>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </AppShell>
   );

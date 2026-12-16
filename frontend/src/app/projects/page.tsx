@@ -5,8 +5,13 @@ import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ExternalLink, FolderKanban, Plus, RefreshCw, X } from 'lucide-react';
+import { ExternalLink, FolderKanban, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input, Select, Textarea } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { ApiResponse } from '@/types/api';
 import type { ClientRecord, ProjectRecord } from '@/types/project';
 import type { VariableRecord } from '@/types/user';
@@ -119,34 +124,18 @@ export default function ProjectsPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--brand-primary)]">
-              <FolderKanban className="h-4 w-4" /> MODULE 02 — PROJECT MANAGEMENT
-            </div>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">Projects</h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Create and track printing projects with automated Google Drive provisioning.
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Projects</h1>
+            <p className="text-sm text-slate-500">
+              Manage printing projects with automated Google Drive workspace provisioning.
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <input
-              type="search"
-              placeholder="Search code or name..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-            <button
-              type="button"
-              onClick={openCreateModal}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--brand-secondary)]"
-            >
-              <Plus className="h-4 w-4" /> New Project
-            </button>
-          </div>
-        </header>
+          <Button onClick={openCreateModal}>
+            <Plus className="h-4 w-4" /> New Project
+          </Button>
+        </div>
 
         {feedback && (
           <div
@@ -160,85 +149,102 @@ export default function ProjectsPage() {
           </div>
         )}
 
-        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          {projectsQuery.isLoading ? (
-            <div className="p-10 text-center text-sm text-slate-500">Loading projects...</div>
-          ) : projectsQuery.isError ? (
-            <div className="p-10 text-center space-y-3">
-              <p className="text-sm text-rose-600">
-                {(projectsQuery.error as Error).message || 'Failed to load projects.'}
-              </p>
-              <button
-                type="button"
-                onClick={() => projectsQuery.refetch()}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700"
-              >
-                <RefreshCw className="h-4 w-4" /> Retry
-              </button>
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <FolderKanban className="h-4 w-4 text-[var(--brand-primary)]" />
+                Project Directory
+              </CardTitle>
+              <CardDescription>{filtered.length} projects</CardDescription>
             </div>
-          ) : filtered.length === 0 ? (
-            <div className="p-10 text-center text-sm text-slate-500">
-              No projects found. Click &ldquo;New Project&rdquo; to create your first project.
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Input
+                type="search"
+                placeholder="Search code or name..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-                  <tr>
-                    <th className="px-4 py-3">Code</th>
-                    <th className="px-4 py-3">Project Name</th>
-                    <th className="px-4 py-3">Type</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Drive</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
+          </CardHeader>
+          <CardContent className="p-0">
+            {projectsQuery.isLoading ? (
+              <div className="p-12 text-center text-sm text-slate-500">Loading projects...</div>
+            ) : projectsQuery.isError ? (
+              <div className="p-12 text-center space-y-3">
+                <p className="text-sm text-rose-600">
+                  {(projectsQuery.error as Error).message || 'Failed to load projects.'}
+                </p>
+                <Button variant="outline" size="sm" onClick={() => projectsQuery.refetch()}>
+                  <RefreshCw className="h-4 w-4" /> Retry
+                </Button>
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="p-12 text-center text-sm text-slate-500">
+                No projects found. Click &ldquo;New Project&rdquo; to create your first project.
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Code</TableHead>
+                    <TableHead>Project Name</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Drive</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {filtered.map((p) => (
-                    <tr key={p.PROJECT_ID} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-mono text-xs text-slate-600">{p.PROJECT_CODE}</td>
-                      <td className="px-4 py-3 font-medium text-slate-900">{p.PROJECT_NAME}</td>
-                      <td className="px-4 py-3 text-slate-600">{p.PROJECT_TYPE}</td>
-                      <td className="px-4 py-3">
-                        <span className="rounded-full bg-[var(--brand-lavender)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-primary)]">
-                          {p.PROJECT_STATUS}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
+                    <TableRow key={p.PROJECT_ID}>
+                      <TableCell className="font-mono text-xs text-slate-600">
+                        {p.PROJECT_CODE}
+                      </TableCell>
+                      <TableCell className="font-semibold text-slate-900">
+                        {p.PROJECT_NAME}
+                      </TableCell>
+                      <TableCell className="text-slate-600 text-xs">{p.PROJECT_TYPE}</TableCell>
+                      <TableCell>
+                        <Badge variant="purple">{p.PROJECT_STATUS}</Badge>
+                      </TableCell>
+                      <TableCell>
                         {p.DRIVE_ROOT_URL ? (
                           <a
                             href={p.DRIVE_ROOT_URL}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
                           >
                             {p.DRIVE_STATUS} <ExternalLink className="h-3 w-3" />
                           </a>
                         ) : (
-                          <span className="text-xs text-slate-500">{p.DRIVE_STATUS}</span>
+                          <Badge variant="neutral">{p.DRIVE_STATUS}</Badge>
                         )}
-                      </td>
-                      <td className="px-4 py-3 text-right">
+                      </TableCell>
+                      <TableCell className="text-right">
                         <Link
                           href={`/projects/${p.PROJECT_ID}`}
                           className="text-xs font-semibold text-[var(--brand-primary)] hover:underline"
                         >
                           Open Detail
                         </Link>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
           <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-lg font-bold text-slate-900">Create New Project</h2>
               <button
                 type="button"
@@ -253,12 +259,10 @@ export default function ProjectsPage() {
               className="mt-4 space-y-4"
             >
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Project Name</label>
-                <input
-                  type="text"
-                  {...form.register('projectName')}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Project Name
+                </label>
+                <Input type="text" {...form.register('projectName')} />
                 {form.formState.errors.projectName && (
                   <p className="mt-1 text-xs text-rose-600">
                     {form.formState.errors.projectName.message}
@@ -268,124 +272,98 @@ export default function ProjectsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Client</label>
-                  <select
-                    {...form.register('clientId')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  >
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Client</label>
+                  <Select {...form.register('clientId')}>
                     {(clientsQuery.data || []).map((c) => (
                       <option key={c.CLIENT_ID} value={c.CLIENT_ID}>
                         {c.CLIENT_NAME}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Project Type</label>
-                  <select
-                    {...form.register('projectType')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  >
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Project Type
+                  </label>
+                  <Select {...form.register('projectType')}>
                     {(typesQuery.data || []).map((v) => (
                       <option key={v.VARIABLE_KEY} value={v.VARIABLE_VALUE}>
                         {v.VARIABLE_LABEL}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Priority</label>
-                  <select
-                    {...form.register('projectPriority')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  >
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Priority
+                  </label>
+                  <Select {...form.register('projectPriority')}>
                     {(prioritiesQuery.data || []).map((v) => (
                       <option key={v.VARIABLE_KEY} value={v.VARIABLE_VALUE}>
                         {v.VARIABLE_LABEL}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Status</label>
-                  <select
-                    {...form.register('projectStatus')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  >
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                  <Select {...form.register('projectStatus')}>
                     {(statusesQuery.data || []).map((v) => (
                       <option key={v.VARIABLE_KEY} value={v.VARIABLE_VALUE}>
                         {v.VARIABLE_LABEL}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Start Date</label>
-                  <input
-                    type="date"
-                    {...form.register('startDate')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Start Date
+                  </label>
+                  <Input type="date" {...form.register('startDate')} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Deadline</label>
-                  <input
-                    type="date"
-                    {...form.register('deadline')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Deadline
+                  </label>
+                  <Input type="date" {...form.register('deadline')} />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Project Value</label>
-                  <input
-                    type="number"
-                    {...form.register('projectValue')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Project Value
+                  </label>
+                  <Input type="number" {...form.register('projectValue')} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Estimated Cost</label>
-                  <input
-                    type="number"
-                    {...form.register('estimatedCost')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Estimated Cost
+                  </label>
+                  <Input type="number" {...form.register('estimatedCost')} />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Description</label>
-                <textarea
-                  rows={2}
-                  {...form.register('projectDescription')}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Description
+                </label>
+                <Textarea rows={2} {...form.register('projectDescription')} />
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700"
-                >
+                <Button variant="outline" onClick={() => setModalOpen(false)}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={createMutation.isPending}
-                  className="rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--brand-secondary)] disabled:opacity-50"
-                >
+                </Button>
+                <Button type="submit" disabled={createMutation.isPending}>
                   {createMutation.isPending ? 'Creating & Provisioning...' : 'Create Project'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

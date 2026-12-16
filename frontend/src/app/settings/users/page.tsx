@@ -7,6 +7,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, RefreshCw, Shield, UserCheck, Users, X } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input, Select } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { ApiResponse } from '@/types/api';
 import type { RoleRecord, UserRecord, VariableRecord } from '@/types/user';
 import { createUserSchema, type CreateUserInput } from '@/lib/validations/user';
@@ -124,32 +129,24 @@ export default function UsersSettingsPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--brand-primary)]">
-              <Users className="h-4 w-4" /> MODULE 08 — SETTINGS / USER MANAGEMENT
-            </div>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">Users &amp; Access</h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Users &amp; Access</h1>
+            <p className="text-sm text-slate-500">
               Manage registered users, roles, and account status backed by Google Sheets.
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/settings/roles"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              <Shield className="h-4 w-4" /> Roles Matrix
+          <div className="flex items-center gap-2.5">
+            <Link href="/settings/roles">
+              <Button variant="outline">
+                <Shield className="h-4 w-4" /> Roles Matrix
+              </Button>
             </Link>
-            <button
-              type="button"
-              onClick={openCreateModal}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--brand-secondary)]"
-            >
+            <Button onClick={openCreateModal}>
               <Plus className="h-4 w-4" /> Add User
-            </button>
+            </Button>
           </div>
-        </header>
+        </div>
 
         {feedback && (
           <div
@@ -163,83 +160,80 @@ export default function UsersSettingsPage() {
           </div>
         )}
 
-        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-          {usersQuery.isLoading ? (
-            <div className="p-10 text-center text-sm text-slate-500">Loading users...</div>
-          ) : usersQuery.isError ? (
-            <div className="p-10 text-center space-y-3">
-              <p className="text-sm text-rose-600">
-                {(usersQuery.error as Error).message || 'Failed to load users.'}
-              </p>
-              <button
-                type="button"
-                onClick={() => usersQuery.refetch()}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                <RefreshCw className="h-4 w-4" /> Retry
-              </button>
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="h-4 w-4 text-[var(--brand-primary)]" />
+                Registered Users
+              </CardTitle>
+              <CardDescription>{usersQuery.data?.length || 0} accounts</CardDescription>
             </div>
-          ) : !usersQuery.data || usersQuery.data.length === 0 ? (
-            <div className="p-10 text-center text-sm text-slate-500">
-              No users registered yet.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-                  <tr>
-                    <th className="px-4 py-3">User ID</th>
-                    <th className="px-4 py-3">Name</th>
-                    <th className="px-4 py-3">Email</th>
-                    <th className="px-4 py-3">Role</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
+          </CardHeader>
+          <CardContent className="p-0">
+            {usersQuery.isLoading ? (
+              <div className="p-10 text-center text-sm text-slate-500">Loading users...</div>
+            ) : usersQuery.isError ? (
+              <div className="p-10 text-center space-y-3">
+                <p className="text-sm text-rose-600">
+                  {(usersQuery.error as Error).message || 'Failed to load users.'}
+                </p>
+                <Button variant="outline" size="sm" onClick={() => usersQuery.refetch()}>
+                  <RefreshCw className="h-4 w-4" /> Retry
+                </Button>
+              </div>
+            ) : !usersQuery.data || usersQuery.data.length === 0 ? (
+              <div className="p-10 text-center text-sm text-slate-500">
+                No users registered yet.
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>User ID</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {usersQuery.data.map((u) => (
-                    <tr key={u.USER_ID} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-mono text-xs text-slate-500">{u.USER_ID}</td>
-                      <td className="px-4 py-3 font-medium text-slate-900">{u.FULL_NAME}</td>
-                      <td className="px-4 py-3 text-slate-600">{u.EMAIL}</td>
-                      <td className="px-4 py-3">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--brand-lavender)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-primary)]">
+                    <TableRow key={u.USER_ID}>
+                      <TableCell className="font-mono text-xs text-slate-500">
+                        {u.USER_ID}
+                      </TableCell>
+                      <TableCell className="font-semibold text-slate-900">{u.FULL_NAME}</TableCell>
+                      <TableCell className="text-slate-600">{u.EMAIL}</TableCell>
+                      <TableCell>
+                        <Badge variant="purple">
                           <UserCheck className="h-3 w-3" /> {u.ROLE_KEY}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                            u.STATUS === 'ACTIVE'
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-slate-100 text-slate-600'
-                          }`}
-                        >
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={u.STATUS === 'ACTIVE' ? 'success' : 'neutral'}>
                           {u.STATUS}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(u)}
-                          className="text-xs font-semibold text-[var(--brand-primary)] hover:underline"
-                        >
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="sm" onClick={() => openEditModal(u)}>
                           Edit
-                        </button>
-                      </td>
-                    </tr>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-lg font-bold text-slate-900">
                 {editingUser ? 'Edit User' : 'Add New User'}
               </h2>
@@ -257,25 +251,18 @@ export default function UsersSettingsPage() {
               className="mt-4 space-y-4"
             >
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Email</label>
-                <input
-                  type="email"
-                  disabled={Boolean(editingUser)}
-                  {...form.register('email')}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
-                />
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                <Input type="email" disabled={Boolean(editingUser)} {...form.register('email')} />
                 {form.formState.errors.email && (
                   <p className="mt-1 text-xs text-rose-600">{form.formState.errors.email.message}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Full Name</label>
-                <input
-                  type="text"
-                  {...form.register('fullName')}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Full Name
+                </label>
+                <Input type="text" {...form.register('fullName')} />
                 {form.formState.errors.fullName && (
                   <p className="mt-1 text-xs text-rose-600">
                     {form.formState.errors.fullName.message}
@@ -285,67 +272,47 @@ export default function UsersSettingsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Role</label>
-                  <select
-                    {...form.register('roleKey')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  >
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Role</label>
+                  <Select {...form.register('roleKey')}>
                     {(rolesQuery.data || []).map((r) => (
                       <option key={r.ROLE_KEY} value={r.ROLE_KEY}>
                         {r.ROLE_NAME}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Status</label>
-                  <select
-                    {...form.register('status')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  >
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                  <Select {...form.register('status')}>
                     {(statusesQuery.data || []).map((v) => (
                       <option key={v.VARIABLE_KEY} value={v.VARIABLE_VALUE}>
                         {v.VARIABLE_LABEL}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Department ID</label>
-                  <input
-                    type="text"
-                    {...form.register('departmentId')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Department ID
+                  </label>
+                  <Input type="text" {...form.register('departmentId')} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Phone</label>
-                  <input
-                    type="text"
-                    {...form.register('phone')}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Phone</label>
+                  <Input type="text" {...form.register('phone')} />
                 </div>
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                >
+                <Button variant="outline" onClick={() => setModalOpen(false)}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saveMutation.isPending}
-                  className="rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--brand-secondary)] disabled:opacity-50"
-                >
+                </Button>
+                <Button type="submit" disabled={saveMutation.isPending}>
                   {saveMutation.isPending ? 'Saving...' : 'Save User'}
-                </button>
+                </Button>
               </div>
             </form>
           </div>
